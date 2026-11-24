@@ -735,6 +735,16 @@ std::cout << "BEFORE TIME, AFTER INITIAL CONDITION" << std::endl;
                 chempot.GetDerivative(1,0,mu_der);
                 mu_der *= Mob;
                 std::cout << "Mobility: " << Mob(offset_idx) << std::endl;
+  
+                //scale by site density
+                mu_der /= MaterialProperties::SiteDensity(particles[j].material);
+
+                double SBM_error_p = (mu_der(offset_idx)-Rxn_const)/Rxn_const; 
+                std::cout << "SBM_error_p: " << SBM_error_p << std::endl;
+                std::cout << "mu der offset: " << mu_der(offset_idx) << std::endl;
+                std::cout << "Rxn: " << Rxn_const << std::endl;
+                //CHECK( abs(SBM_error_p) < 0.05 );
+
             }
 /*
             // FICKIAN DIFFUSION
