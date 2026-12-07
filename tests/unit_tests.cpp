@@ -377,8 +377,8 @@ TEST_CASE("UpdateConcentration", "[Cn]") {
 
     //auto config_file = GENERATE("../tests/test_run_config_anode.txt",
     //                            "../tests/test_run_config_cathode_NMC.txt");
-    //auto config_file = GENERATE("../tests/test_run_config_cathode_NMC.txt");
-    auto config_file = GENERATE("../tests/test_run_config_cathode_LFP.txt");
+    auto config_file = GENERATE("../tests/test_run_config_cathode_NMC.txt");
+    //auto config_file = GENERATE("../tests/test_run_config_cathode_LFP.txt");
     SimulationConfig cfg = SimConfigFromFileName(config_file);
     ValidateConfig(cfg, 0, nullptr);
 
@@ -420,7 +420,6 @@ TEST_CASE("UpdateConcentration", "[Cn]") {
         // to make sure that the embedded boundary conditions are met at the start.
         // However, we don't do it in actual BESFEM simulation code.
         // =================================
-
 std::cout << "BEFORE INITIAL CONDITION" << std::endl;
         double psi_thrs = 0.01;
         
@@ -462,6 +461,7 @@ std::cout << "BEFORE INITIAL CONDITION" << std::endl;
             std::cout << "B_n: " << B_n << std::endl;
             std::cout << "diff_e" << diff_e << std::endl;
             mfem::ParGridFunction modify(*state.CnE_gf);
+
 /*
              for (int i=0; i<state.CnE_gf->Size(); i++) {
                 double xprime = offset-x(i);
@@ -492,6 +492,7 @@ std::cout << "BEFORE INITIAL CONDITION" << std::endl;
               B_n /= diff_p;  // scale by diffusivity
             std::cout << "B_n: " << B_n << std::endl;
             std::cout << "diff_p" << diff_p << std::endl;
+
 /*
               for (int i=0; i<state.cathode.particles[j].Cn_gf->Size(); i++) {
                   double xprime = x(i)-offset;
@@ -697,7 +698,7 @@ std::cout << "BEFORE TIME, AFTER INITIAL CONDITION" << std::endl;
             // CAHN-HILLIARD TRANSPORT
             // calculate -M*grad(mu) dot n = -M*grad( df/dC - eps*Lap(C) ) dot n
             // should be equal to Rxn
-
+        if (state.cathode.particles[0].material == sim::MaterialType::LFP){
             for (int j = 0; j < np; ++j){
 
                 // df/dC
@@ -737,7 +738,7 @@ std::cout << "BEFORE TIME, AFTER INITIAL CONDITION" << std::endl;
                 std::cout << "Mobility: " << Mob(offset_idx) << std::endl;
   
                 //scale by site density
-                mu_der /= MaterialProperties::SiteDensity(particles[j].material);
+                mu_der *= MaterialProperties::SiteDensity(particles[j].material);
 
                 double SBM_error_p = (mu_der(offset_idx)-Rxn_const)/Rxn_const; 
                 std::cout << "SBM_error_p: " << SBM_error_p << std::endl;
@@ -745,11 +746,14 @@ std::cout << "BEFORE TIME, AFTER INITIAL CONDITION" << std::endl;
                 std::cout << "Rxn: " << Rxn_const << std::endl;
                 //CHECK( abs(SBM_error_p) < 0.05 );
 
+                mu_der.SaveAsOne("CH_flux");
             }
-/*
+
+            }
             // FICKIAN DIFFUSION
             // calculate rxn/rho/D
             // should equal grad(C)
+        if (state.cathode.particles[0].material == sim::MaterialType::NMC){
             for (int j = 0; j < np; ++j)
             {
               mfem::ParGridFunction CnP_an(*state.CnE_gf);
@@ -795,9 +799,9 @@ std::cout << "BEFORE TIME, AFTER INITIAL CONDITION" << std::endl;
               std::cout << "SBM_error_p: " << SBM_error_p << std::endl;
               std::cout << "CnP der offset: " << CnP_der(offset_idx) << std::endl;
               std::cout << "B_n_p: " << B_n << std::endl;
-              CHECK( abs(SBM_error_p) < 0.05 );
+              //CHECK( abs(SBM_error_p) < 0.05 );
+            }
             } 
-*/
         //}
         }
 
